@@ -18,14 +18,41 @@ const Navigation = async () => {
                 </li>
                 <li className={styles.navItem}>
                     {session ? <Link href={`/profile/${session.user.name}`} className={styles.navItem}>
-                        <Image
-                            className={styles.userAvatar}
-                            src={defaultavatar}
-                            alt="avatar"
-                            width={36}
-                            height={36}
-                            priority
-                        />
+                        <svg className={styles.userAvatar}
+                            width="36"
+                            height="36"
+                            viewBox="0 0 512 512"
+                            fill="none"
+                            xmlns="http://w3.org"
+                        >
+                            <defs>
+                                <radialGradient id="softBg" cx="50%" cy="45%" r="55%">
+                                    <stop offset="0%" stopColor="#FAF7F0" />
+                                    <stop offset="100%" stopColor="#EFE8D8" />
+                                </radialGradient>
+
+                                <clipPath id="circleClip">
+                                    <circle cx="256" cy="256" r="256" />
+                                </clipPath>
+                            </defs>
+
+                            <g clipPath="url(#circleClip)">
+
+                                <circle cx="256" cy="256" r="256" fill="url(#softBg)" />
+
+
+                                <circle cx="256" cy="186" r="98" style={{ fill: '#DFD3BC' }} />
+
+
+                                <path
+                                    d="M58 465C58 358 146 286 256 286C366 286 454 358 454 465V512H58V465Z"
+                                    style={{ fill: '#DFD3BC' }}
+                                />
+                            </g>
+                        </svg>
+
+
+
                     </Link> : <Link href="/signIn" className={styles.navLink}>
                         sign in
                     </Link>}
