@@ -18,7 +18,7 @@ const Navigation = async () => {
                 </li>
                 <li className={styles.navItem}>
                     {session ? <Link href={`/profile/${session.user.name}`} className={styles.navItem}>
-                        {!session.user.image  ? <svg className={styles.userAvatar}
+                        {!session.user.image ? <svg className={styles.userAvatar}
                             width="36"
                             height="36"
                             viewBox="0 0 512 512"
@@ -49,11 +49,13 @@ const Navigation = async () => {
                                     style={{ fill: '#DFD3BC' }}
                                 />
                             </g>
-                        </svg> : <img className={styles.avatar}
-                            width={300}
-                            height={300}
+                        </svg> : <img className={styles.userAvatar}
+                            width={36}
+                            height={36}
+
                             src={session.user.image}
                             alt={'User avatar'}
+                            
                         />}
                         {console.log(session.user.image)}
 
