@@ -5,7 +5,10 @@ import defaultavatar from '../../../icons/defaultavatar.png'
 import { getServerSession } from "next-auth/next"
 import { authConfig } from '@/lib/auth'
 import Image from 'next/image'
+
+
 const Navigation = async () => {
+    
 
     const session = await getServerSession(authConfig)
     return (
@@ -58,7 +61,7 @@ const Navigation = async () => {
                             
                         />}
                         {console.log(session.user.image)}
-
+            
 
 
 

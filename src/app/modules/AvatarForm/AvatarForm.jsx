@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import styles from './AvatarForm.module.scss'
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 
 const AvatarForm = ({ user }) => {
     const fileInputRef = useRef(null)
     const [error, setError] = useState('')
     const [isPending, setIsPending] = useState(false)
     const [userImageSrc, setUserImageSrc] = useState(user?.image || 'none')
+    const { data: session, update } = useSession()
+    const router = useRouter()
 
     useEffect(() => {
         if (!user?.image || user.image === '') {
@@ -46,6 +50,8 @@ const AvatarForm = ({ user }) => {
             }
 
             setUserImageSrc(data.url)
+            await update({ image: data.url })
+            router.refresh()
         } catch (err) {
             console.error('Upload failed:', err)
             setError('Failed to load image')
