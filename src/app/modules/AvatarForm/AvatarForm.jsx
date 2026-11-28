@@ -6,6 +6,7 @@ import styles from './AvatarForm.module.scss'
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import LittleBookAnim from '../../components/LittleBookAnim/LittleBookAnim'
 
 const AvatarForm = ({ user }) => {
     const fileInputRef = useRef(null)
@@ -31,6 +32,11 @@ const AvatarForm = ({ user }) => {
         const file = event.target.files?.[0]
         if (!file) return
 
+
+        const previousImage = userImageSrc
+        const previewUrl = URL.createObjectURL(file)
+        setUserImageSrc(previewUrl)
+
         setIsPending(true)
         setError('')
         const formData = new FormData()
@@ -46,6 +52,7 @@ const AvatarForm = ({ user }) => {
 
             if (!response.ok) {
                 setError(data.error || 'Loading error')
+                setUserImageSrc(previousImage)
                 return
             }
 
@@ -55,7 +62,9 @@ const AvatarForm = ({ user }) => {
         } catch (err) {
             console.error('Upload failed:', err)
             setError('Failed to load image')
+            setUserImageSrc(previousImage)
         } finally {
+            URL.revokeObjectURL(previewUrl)
             setIsPending(false)
             event.target.value = ''
         }
@@ -90,8 +99,14 @@ const AvatarForm = ({ user }) => {
                         src={userImageSrc}
                         alt={user?.name || 'User avatar'}
                     />
+
                 )}
 
+                {isPending && (
+                    <div className={styles.loadingOverlay}>
+                        <LittleBookAnim />
+                    </div>
+                )}
                 <input
                     ref={fileInputRef}
                     type="file"

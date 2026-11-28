@@ -11,6 +11,7 @@
     height: 300px;
     border-radius: 50%;
 }
+
 .avatarWrapper {
     position: relative;
     width: 300px;
@@ -40,3 +41,16 @@
         background-color: #faf7f0;
     }
 }
+
+.loadingOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    color: #fbf7ee; 
+}
+
