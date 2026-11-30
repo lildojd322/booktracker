@@ -141,3 +141,23 @@
         opacity: 1;
     }
 }
+.coverWrapper {
+    position: relative;
+    width: 100%;
+}
+
+.noReadBadge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    pointer-events: none;
+}

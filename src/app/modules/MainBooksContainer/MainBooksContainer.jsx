@@ -8,6 +8,7 @@ import SearchBook from './SearchBook/SearchBook'
 import getHighResImage from '../../../hooks/getHighResImage'
 import Loading from '../../components/Loading/Loading'
 import BookCover from '../../components/BookCover/BookCover'
+import Link from "next/link"
 
 const MainBooksContainer = () => {
     const [books, setBooks] = useState([])
@@ -33,10 +34,10 @@ const MainBooksContainer = () => {
 
                 if (data.items?.length) {
                     setBooks(data.items)
-                }  else {
+                } else {
                     setBooks([])
                     setError('books not found')
-                } 
+                }
             } catch (err) {
                 setError(err instanceof Error ? err.message : 'unknown error')
             } finally {
@@ -59,27 +60,38 @@ const MainBooksContainer = () => {
             <ul className={styles.list}>
                 {books.map((book, index) => {
                     const info = book.volumeInfo ?? {}
+                    const isReadable = Boolean(book.accessInfo?.embeddable)
+
                     return (
                         <li key={book.id}>
                             <article className={`card ${styles.card}`}
                                 style={{ animationDelay: `${index * 60}ms` }}>
-                                {info.imageLinks?.thumbnail ? (
-                                    <BookCover 
-                                       
-                                        src={getHighResImage(info.imageLinks.thumbnail)}
-                                        alt={info.title ?? 'Cover'}
-                                    />
+                                <div className={styles.coverWrapper}>
+                                    {info.imageLinks?.thumbnail ? (
+                                        <BookCover
+                                            src={getHighResImage(info.imageLinks.thumbnail)}
+                                            alt={info.title ?? 'Cover'}
+                                        />
+                                    ) : (
+                                        <div className={styles.placeholder}>no cover</div>
+                                    )}
+                                    {!isReadable && (
+                                        <span className={styles.noReadBadge}>no read</span>
+                                    )}
+                                </div>
+                                {isReadable ? (
+                                    <Link className={styles.title} href={`/books/${book.id}`}>
+                                        {info.title}
+                                    </Link>
                                 ) : (
-                                    <div className={styles.placeholder}>no cover</div>
+                                    <h3 className={styles.title}>{info.title}</h3>
                                 )}
-                                <h3 className={styles.title}>{info.title}</h3>
                                 {info.authors && <p className={styles.authors}>{info.authors.join(', ')}</p>}
                                 {info.publishedDate && <span className={styles.year}>{info.publishedDate.slice(0, 4)}</span>}
                             </article>
                         </li>
                     )
                 })}
-
             </ul>
         </div>
     )
