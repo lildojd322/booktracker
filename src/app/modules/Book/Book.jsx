@@ -24,16 +24,16 @@ const Book = () => {
         const fetchBookInfo = async () => {
             try {
                 setIsLoading(true)
-                setError('') 
-                
+                setError('')
+
                 const response = await fetch(`/api/books/${encodeURIComponent(id)}`)
                 if (!response.ok) {
                     throw new Error(`API error: ${response.status}`)
                 }
 
                 const bookData = await response.json()
-                console.log('Book information:', bookData.volumeInfo)
-                
+
+
                 const bookAuthor = bookData.volumeInfo?.authors?.[0] || ''
                 const bookTitle = bookData.volumeInfo?.title || ''
 
@@ -48,13 +48,13 @@ const Book = () => {
                 const cleanTitle = bookTitle.split(':')[0].trim()
                 const searchQuery = bookAuthor ? `${cleanTitle} ${bookAuthor}` : cleanTitle
 
-                const gutendexRes = await fetch(`https://gutendex.com/books?search=${encodeURIComponent(searchQuery)}`)
+                const gutendexRes = await fetch(`/api/gutendex?search=${encodeURIComponent(searchQuery)}`)
                 if (!gutendexRes.ok) {
                     throw new Error(`Gutendex error: ${gutendexRes.status}`)
                 }
 
                 const gutendexData = await gutendexRes.json()
-                
+
 
                 const matchedBook = gutendexData.results?.find(
                     (item) => item.formats && item.formats['application/epub+zip']
@@ -68,7 +68,7 @@ const Book = () => {
 
                 const savedLocation = localStorage.getItem(`book-location-${id}`)
                 const savedProgress = localStorage.getItem(`book-progress-${id}`)
-                
+
                 if (savedLocation) setLocation(savedLocation)
                 if (savedProgress) setProgress(Number(savedProgress))
 
@@ -104,7 +104,7 @@ const Book = () => {
 
     const handleGetRendition = (newRendition) => {
         setRendition(newRendition)
-        
+
         newRendition.book.ready.then(() => {
 
             return newRendition.book.locations.generate(1000)
@@ -155,8 +155,12 @@ const Book = () => {
                         locationChanged={handleLocationChanged}
                         getRendition={handleGetRendition}
                         epubOptions={{
-                            allowScriptedContent: true, 
+                            allowScriptedContent: true,
                         }}
+                        epubInitOptions={{
+                            openAs: 'epub',
+                        }}
+
                     />
                 </div>
             )}

@@ -8,7 +8,12 @@ export async function GET(request) {
     }
 
     try {
-        const response = await fetch(fileUrl)
+        const response = await fetch(fileUrl, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'application/epub+zip,application/octet-stream,*/*',
+            },
+        })
 
         if (!response.ok) {
             return NextResponse.json(
@@ -18,7 +23,6 @@ export async function GET(request) {
         }
 
         const arrayBuffer = await response.arrayBuffer()
-
         return new NextResponse(arrayBuffer, {
             headers: {
                 'Content-Type': 'application/epub+zip',
@@ -26,6 +30,7 @@ export async function GET(request) {
             },
         })
     } catch (error) {
+        console.error('EPUB download error:', error)
         return NextResponse.json(
             { error: 'Error downloading epub file' },
             { status: 500 }
