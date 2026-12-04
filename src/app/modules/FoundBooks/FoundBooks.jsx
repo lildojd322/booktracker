@@ -28,7 +28,6 @@ const FoundBooks = async ({ searchQuery }) => {
                 : <ul className={styles.list}>
                     {foundBooks.map((book, index) => {
                         const info = book.volumeInfo ?? {}
-                        const isReadable = Boolean(book.accessInfo?.embeddable)
 
                         return (
                             <li key={book.id}>
@@ -45,17 +44,13 @@ const FoundBooks = async ({ searchQuery }) => {
                                         ) : (
                                             <div className={styles.placeholder}>no cover</div>
                                         )}
-                                        {!isReadable && (
-                                            <span className={styles.noReadBadge}>no read</span>
-                                        )}
+
                                     </div>
-                                    {isReadable ? (
-                                        <Link className={styles.title} href={`/books/${book.id}`}>
-                                            {info.title}
-                                        </Link>
-                                    ) : (
-                                        <h3 className={styles.title}>{info.title}</h3>
-                                    )}
+
+                                    <Link className={styles.title} href={`/books/${book.id}`}>
+                                        {info.title}
+                                    </Link>
+
                                     {info.authors && <p className={styles.authors}>{info.authors.join(', ')}</p>}
                                     {info.publishedDate && <span className={styles.year}>{info.publishedDate.slice(0, 4)}</span>}
                                 </article>
