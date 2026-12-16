@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import ErrorMessage from "../../components/ErrorMessage/ErrorMessage"
 import Loading from '../../components/Loading/Loading'
@@ -49,6 +49,7 @@ const Book = () => {
                 const searchQuery = bookAuthor ? `${cleanTitle} ${bookAuthor}` : cleanTitle
 
                 const gutendexRes = await fetch(`/api/gutendex?search=${encodeURIComponent(searchQuery)}`)
+
                 if (!gutendexRes.ok) {
                     throw new Error(`Gutendex error: ${gutendexRes.status}`)
                 }
@@ -102,22 +103,7 @@ const Book = () => {
         }
     }
 
-    const handleGetRendition = (newRendition) => {
-        setRendition(newRendition)
-
-        newRendition.book.ready.then(() => {
-
-            return newRendition.book.locations.generate(1000)
-        }).then(() => {
-
-            if (location) {
-                const currentPercent = newRendition.book.locations.percentageFromCfi(location)
-                setProgress(Math.round(currentPercent * 100))
-            }
-        }).catch((err) => {
-            console.error("Error while generating EPUB locations:", err)
-        })
-    }
+   
 
     if (isLoading) return <Loading />
     if (error) return <ErrorMessage error={error} />
