@@ -117,3 +117,10 @@ export async function deleteExpiredResetTokens() {
     )
     return { success: true }
 }
+
+
+
+export const getBooksFromDB = cache(async () => {
+    const { rows } = await pool.query('SELECT * FROM books')
+    return rows
+})

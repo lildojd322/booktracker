@@ -1,16 +1,31 @@
 import { NextResponse } from 'next/server'
+import { getBooksFromDB } from "../../../lib/db"
+
 
 export async function GET(request) {
-    const q = request.nextUrl.searchParams.get('q') ?? 'subject:fiction'
 
-    if (!process.env.API_KEY) {
-        return NextResponse.json({ error: 'API_KEY not specified' }, { status: 500 })
+    try {
+
+        const books = await getBooksFromDB()
+
+
+        if (!books) {
+            return NextResponse.json(
+                { error: "books not found" },
+                { status: 404 }
+            )
+        }
+        console.log(books)
+        return NextResponse.json({
+            success: true,
+            books
+        })
+
+
+    } catch (error) {
+        return NextResponse.json({ error: 'load failed' }, { status: 500 })
     }
 
-    const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=20&key=${process.env.API_KEY}`
 
-    const response = await fetch(url, { next: { revalidate: 3600 } })
-    const data = await response.json()
 
-    return NextResponse.json(data, { status: response.status })
 }

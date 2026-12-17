@@ -21,10 +21,9 @@ const MainBooksContainer = () => {
                 setIsLoading(true)
                 setError('')
 
-                const query = 'onegin'
-                const url = `/api/books?q=${encodeURIComponent(query)}`
+                const url = `/api/books/`
 
-                const response = await fetch(url)
+                const response = await fetch(url, { next: 3600 })
 
                 if (!response.ok) {
                     throw new Error(`server error: ${response.status}`)
@@ -32,8 +31,9 @@ const MainBooksContainer = () => {
 
                 const data = await response.json()
 
-                if (data.items?.length) {
-                    setBooks(data.items)
+                if (data.books) {
+                    setBooks(data.books)
+                    console.log(data.books)
                 } else {
                     setBooks([])
                     setError('books not found')
@@ -59,18 +59,18 @@ const MainBooksContainer = () => {
 
             <ul className={styles.list}>
                 {books.map((book, index) => {
-                    const info = book.volumeInfo ?? {}
-
+                    const title = book.title ?? 'no title'
+                    const author = book.author ?? 'no author'
 
                     return (
                         <li key={book.id}>
                             <article className={`card ${styles.card}`}
                                 style={{ animationDelay: `${index * 60}ms` }}>
                                 <div className={styles.coverWrapper}>
-                                    {info.imageLinks?.thumbnail ? (
+                                    {book.cover_url ? (
                                         <BookCover
-                                            src={getHighResImage(info.imageLinks.thumbnail)}
-                                            alt={info.title ?? 'Cover'}
+                                            src={getHighResImage(book.cover_url)}
+                                            alt={title ?? 'Cover'}
                                         />
                                     ) : (
                                         <div className={styles.placeholder}>no cover</div>
@@ -79,11 +79,11 @@ const MainBooksContainer = () => {
                                 </div>
 
                                 <Link className={styles.title} href={`/books/${book.id}`}>
-                                    {info.title}
+                                    {title}
                                 </Link>
 
-                                {info.authors && <p className={styles.authors}>{info.authors.join(', ')}</p>}
-                                {info.publishedDate && <span className={styles.year}>{info.publishedDate.slice(0, 4)}</span>}
+                                {author && <p className={styles.authors}> {author}</p>}
+
                             </article>
                         </li>
                     )
