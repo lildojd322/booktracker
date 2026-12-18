@@ -126,9 +126,26 @@ export const getBooksFromDB = cache(async () => {
 })
 
 export const getBooksByKeywordFromDB = cache(async (keyword) => {
-  const { rows } = await pool.query(
-    'SELECT * FROM books WHERE title ILIKE $1 OR author ILIKE $1',
-    [`%${keyword.trim()}%`]
+    const { rows } = await pool.query(
+        'SELECT * FROM books WHERE title ILIKE $1 OR author ILIKE $1',
+        [`%${keyword.trim()}%`]
+    )
+    return rows
+})
+
+export const getBookByIdFromDB = cache(async (id) => {
+  const bookRes = await pool.query('SELECT * FROM books WHERE id = $1', [id])
+  const book = bookRes.rows[0]
+
+  if (!book) return null
+
+  const chaptersRes = await pool.query(
+    'SELECT id, chapter_number, title, paragraphs, chars_count FROM chapters WHERE book_id = $1 ORDER BY chapter_number ASC',
+    [id]
   )
-  return rows
+
+  return {
+    ...book,
+    chapters: chaptersRes.rows,
+  }
 })

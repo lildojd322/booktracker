@@ -1,14 +1,34 @@
 import { NextResponse } from 'next/server'
+import { getBookByIdFromDB } from '../../../../lib/db'
+
 
 export async function GET(request, { params }) {
+    try {
+        const { id } = await params
 
-    const { id } = await params
-    const apiKey = process.env.API_KEY
+        if (!id) {
+            return NextResponse.json({ error: "ID is mandatory" },
+                { status: 404 })
+        }
 
-    const url = `https://www.googleapis.com/books/v1/volumes/${encodeURIComponent(id)}${apiKey ? `?key=${apiKey}` : ''}`
+        const book = await getBookByIdFromDB(id)
 
-    const response = await fetch(url, { next: { revalidate: 3600 } })
-    const data = await response.json()
+        if (!book) {
+            return NextResponse.json({ error: "book not found" },
+                { status: 404 })
+        }
 
-    return NextResponse.json(data, { status: response.status })
+        return NextResponse.json({ status: 200, book })
+
+    } catch (error) {
+        return NextResponse.json({ error: error.message },
+            { status: 500 })
+    }
+
+
+
+
+
+
+
 }

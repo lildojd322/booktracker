@@ -1,157 +1,170 @@
 'use client'
-import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
-import ErrorMessage from "../../components/ErrorMessage/ErrorMessage"
+
+import { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
+import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import Loading from '../../components/Loading/Loading'
-import { ReactReader } from "react-reader"
 
 const Book = () => {
-    const [epubUrl, setEpubUrl] = useState(null)
-    const [bookMeta, setBookMeta] = useState({ title: '', author: '' })
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState('')
+  const [book, setBook] = useState(null)
+  const [currentChapterIndex, setCurrentChapterIndex] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
-    const [location, setLocation] = useState(null)
-    const [progress, setProgress] = useState(0)
-    const [rendition, setRendition] = useState(null)
+  const params = useParams()
+  const id = params.id
 
-    const params = useParams()
-    const id = params.id
+  useEffect(() => {
+    if (!id) return
 
-    useEffect(() => {
-        if (!id) return
+    const fetchBook = async () => {
+      try {
+        setIsLoading(true)
+        setError('')
 
-        const fetchBookInfo = async () => {
-            try {
-                setIsLoading(true)
-                setError('')
-
-                const response = await fetch(`/api/books/${encodeURIComponent(id)}`)
-                if (!response.ok) {
-                    throw new Error(`API error: ${response.status}`)
-                }
-
-                const bookData = await response.json()
-
-
-                const bookAuthor = bookData.volumeInfo?.authors?.[0] || ''
-                const bookTitle = bookData.volumeInfo?.title || ''
-
-                setBookMeta({ title: bookTitle, author: bookAuthor })
-
-                if (!bookTitle) {
-                    setError('Book title not found.')
-                    return
-                }
-
-
-                const cleanTitle = bookTitle.split(':')[0].trim()
-                const searchQuery = bookAuthor ? `${cleanTitle} ${bookAuthor}` : cleanTitle
-
-                const gutendexRes = await fetch(`/api/gutendex?search=${encodeURIComponent(searchQuery)}`)
-
-                if (!gutendexRes.ok) {
-                    throw new Error(`Gutendex error: ${gutendexRes.status}`)
-                }
-
-                const gutendexData = await gutendexRes.json()
-
-
-                const matchedBook = gutendexData.results?.find(
-                    (item) => item.formats && item.formats['application/epub+zip']
-                )
-
-                if (!matchedBook) {
-                    setError('The full text (EPUB) for this book is not available. It may be protected by copyright.')
-                    return
-                }
-
-
-                const savedLocation = localStorage.getItem(`book-location-${id}`)
-                const savedProgress = localStorage.getItem(`book-progress-${id}`)
-
-                if (savedLocation) setLocation(savedLocation)
-                if (savedProgress) setProgress(Number(savedProgress))
-
-                const rawUrl = matchedBook.formats['application/epub+zip']
-
-                setEpubUrl(`/api/epub?url=${encodeURIComponent(rawUrl)}`)
-
-            } catch (err) {
-                console.error(err)
-                setError(err instanceof Error ? err.message : 'Failed to load the book.')
-            } finally {
-                setIsLoading(false)
-            }
+        const response = await fetch(`/api/books/${encodeURIComponent(id)}`)
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`)
         }
 
-        fetchBookInfo()
-    }, [id])
+        const data = await response.json()
+        const loadedBook = data.book
 
-    const handleLocationChanged = (epubcfi) => {
-        setLocation(epubcfi)
-
-        if (epubcfi) {
-            localStorage.setItem(`book-location-${id}`, epubcfi)
+        if (!loadedBook) {
+          setError('Book not found.')
+          return
         }
 
-        if (rendition?.book?.locations?.length() > 0 && epubcfi) {
-            const currentPercent = rendition.book.locations.percentageFromCfi(epubcfi)
-            const roundedPercent = Math.round(currentPercent * 100)
-            setProgress(roundedPercent)
-            localStorage.setItem(`book-progress-${id}`, String(roundedPercent))
+        setBook(loadedBook)
+
+        const savedIndex = localStorage.getItem(`book-chapter-${id}`)
+        if (savedIndex !== null) {
+          const parsed = Number(savedIndex)
+          if (parsed >= 0 && parsed < (loadedBook.chapters?.length || 0)) {
+            setCurrentChapterIndex(parsed)
+          }
         }
+      } catch (err) {
+        console.error(err)
+        setError(err instanceof Error ? err.message : 'Failed to load the book.')
+      } finally {
+        setIsLoading(false)
+      }
     }
 
-   
+    fetchBook()
+  }, [id])
 
-    if (isLoading) return <Loading />
-    if (error) return <ErrorMessage error={error} />
+  const handleSelectChapter = (index) => {
+    setCurrentChapterIndex(index)
+    localStorage.setItem(`book-chapter-${id}`, String(index))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
-    return (
-        <div style={{ padding: '20px', maxWidth: '1200px', margin: '0 auto' }}>
+  if (isLoading) return <Loading />
+  if (error) return <ErrorMessage error={error} />
+  if (!book) return null
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <div>
-                    <h1 style={{ fontSize: '20px', margin: 0 }}>{bookMeta.title}</h1>
-                    {bookMeta.author && <p style={{ margin: 0, color: '#666' }}>{bookMeta.author}</p>}
-                </div>
-                <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
-                    Прочитано: {progress}%
-                </div>
-            </div>
+  const chapters = book.chapters || []
+  const currentChapter = chapters[currentChapterIndex]
 
+  const readChars = chapters
+    .slice(0, currentChapterIndex + 1)
+    .reduce((sum, ch) => sum + (ch.chars_count || 0), 0)
 
-            <div style={{ width: '100%', height: '6px', background: '#eee', borderRadius: '4px', marginBottom: '16px' }}>
-                <div style={{
-                    width: `${progress}%`,
-                    height: '100%',
-                    background: '#4caf50',
-                    borderRadius: '4px',
-                    transition: 'width 0.3s ease'
-                }} />
-            </div>
+  const progress = book.total_chars
+    ? Math.min(100, Math.round((readChars / book.total_chars) * 100))
+    : chapters.length > 0
+      ? Math.round(((currentChapterIndex + 1) / chapters.length) * 100)
+      : 0
 
-
-            {epubUrl && (
-                <div style={{ height: '80vh', position: 'relative', border: '1px solid #e0e0e0', borderRadius: '8px', overflow: 'hidden' }}>
-                    <ReactReader
-                        url={epubUrl}
-                        location={location}
-                        locationChanged={handleLocationChanged}
-                        getRendition={handleGetRendition}
-                        epubOptions={{
-                            allowScriptedContent: true,
-                        }}
-                        epubInitOptions={{
-                            openAs: 'epub',
-                        }}
-
-                    />
-                </div>
-            )}
+  return (
+    <div style={{ padding: '20px', maxWidth: '820px', margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+        <div>
+          <h1 style={{ fontSize: '22px', margin: 0 }}>{book.title}</h1>
+          {book.author && <p style={{ margin: '4px 0 0', color: '#666' }}>{book.author}</p>}
         </div>
-    )
+        <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
+          Read: {progress}%
+        </div>
+      </div>
+
+      <div style={{ width: '100%', height: '6px', background: '#eee', borderRadius: '4px', marginBottom: '20px' }}>
+        <div
+          style={{
+            width: `${progress}%`,
+            height: '100%',
+            background: '#4caf50',
+            borderRadius: '4px',
+            transition: 'width 0.3s ease',
+          }}
+        />
+      </div>
+
+      {chapters.length === 0 ? (
+        <p>There are no chapters uploaded for this book yet.</p>
+      ) : (
+        <>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '24px' }}>
+            <button
+              onClick={() => handleSelectChapter(currentChapterIndex - 1)}
+              disabled={currentChapterIndex === 0}
+            >
+              ← Previous
+            </button>
+
+            <select
+              value={currentChapterIndex}
+              onChange={(e) => handleSelectChapter(Number(e.target.value))}
+              style={{ flex: 1, padding: '8px' }}
+            >
+              {chapters.map((ch, idx) => (
+                <option key={ch.id} value={idx}>
+                  {ch.title || `Chapter ${ch.chapter_number}`}
+                </option>
+              ))}
+            </select>
+
+            <button
+              onClick={() => handleSelectChapter(currentChapterIndex + 1)}
+              disabled={currentChapterIndex >= chapters.length - 1}
+            >
+              Next →
+            </button>
+          </div>
+
+          <article style={{ lineHeight: 1.75, fontSize: '18px' }}>
+            <h2 style={{ marginBottom: '16px' }}>
+              {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
+            </h2>
+
+            {(currentChapter.paragraphs || []).map((paragraph, idx) => (
+              <p key={idx} style={{ marginBottom: '14px', textIndent: '1.5em' }}>
+                {paragraph}
+              </p>
+            ))}
+          </article>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #eee' }}>
+            <button
+              onClick={() => handleSelectChapter(currentChapterIndex - 1)}
+              disabled={currentChapterIndex === 0}
+            >
+              ← Previous chapter
+            </button>
+
+            <button
+              onClick={() => handleSelectChapter(currentChapterIndex + 1)}
+              disabled={currentChapterIndex >= chapters.length - 1}
+            >
+              Next chapter →
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
 }
 
 export default Book
