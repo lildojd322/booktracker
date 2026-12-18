@@ -1,3 +1,5 @@
+
+
 import getHighResImage from '../../../hooks/getHighResImage'
 import styles from './FoundBooks.module.scss'
 import SearchBook from '../MainBooksContainer/SearchBook/SearchBook'
@@ -5,19 +7,19 @@ import BookCover from '../../components/BookCover/BookCover'
 import Link from 'next/link'
 
 const FoundBooks = async ({ searchQuery }) => {
-    const decodedQuery = decodeURIComponent(searchQuery)
-    const isCyrillic = /[а-яё]/i.test(decodedQuery)
-    const langParam = isCyrillic ? '&langRestrict=ru' : ''
 
-    const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(decodedQuery)}&printType=books${langParam}&maxResults=20&key=${process.env.API_KEY}`
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const url = `${baseUrl}/api/books?keyword=${encodeURIComponent(searchQuery)}`
 
     const response = await fetch(url)
+
     if (!response.ok) {
         throw new Error(`Google API error: ${response.status}`)
     }
 
     const data = await response.json()
-    const foundBooks = data.items ?? []
+    const foundBooks = data.books ?? []
+
 
     return (
         <div style={{ margin: '20px' }}>
@@ -27,7 +29,7 @@ const FoundBooks = async ({ searchQuery }) => {
                 ? <p className={styles.empty}>books not found :(</p>
                 : <ul className={styles.list}>
                     {foundBooks.map((book, index) => {
-                        const info = book.volumeInfo ?? {}
+
 
                         return (
                             <li key={book.id}>
@@ -36,10 +38,10 @@ const FoundBooks = async ({ searchQuery }) => {
                                     style={{ animationDelay: `${index * 60}ms` }}
                                 >
                                     <div className={styles.coverWrapper}>
-                                        {info.imageLinks?.thumbnail ? (
+                                        {book.cover_url ? (
                                             <BookCover
-                                                src={getHighResImage(info.imageLinks.thumbnail)}
-                                                alt={info.title ?? 'Cover'}
+                                                src={getHighResImage(book.cover_url)}
+                                                alt={book.title ?? 'Cover'}
                                             />
                                         ) : (
                                             <div className={styles.placeholder}>no cover</div>
@@ -48,11 +50,10 @@ const FoundBooks = async ({ searchQuery }) => {
                                     </div>
 
                                     <Link className={styles.title} href={`/books/${book.id}`}>
-                                        {info.title}
+                                        {book.title}
                                     </Link>
 
-                                    {info.authors && <p className={styles.authors}>{info.authors.join(', ')}</p>}
-                                    {info.publishedDate && <span className={styles.year}>{info.publishedDate.slice(0, 4)}</span>}
+                                    {book.author && <p className={styles.authors}>{book.author}</p>}
                                 </article>
                             </li>
                         )

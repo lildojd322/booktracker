@@ -33,7 +33,7 @@ const MainBooksContainer = () => {
 
                 if (data.books) {
                     setBooks(data.books)
-                    console.log(data.books)
+
                 } else {
                     setBooks([])
                     setError('books not found')

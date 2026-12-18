@@ -20,8 +20,11 @@ const SearchBook = ({ searchQuery: lastQuery }) => {
         setIsPending(false)
     }, [lastQuery])
 
-    const handleSubmit = (event) => {
 
+
+
+    const handleSubmit = (event) => {
+        
         event.preventDefault()
         setError('')
 

@@ -31,7 +31,7 @@ async function seedBooks() {
         const coverUrl = item.formats['image/jpeg'] || null
         const txtUrl = item.formats['text/plain; charset=utf-8'] || item.formats['text/plain']
 
-        console.log(`Скачиваем: "${title}" (${author})...`)
+
 
         try {
             const txtRes = await fetch(txtUrl)

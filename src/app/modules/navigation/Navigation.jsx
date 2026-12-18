@@ -60,7 +60,7 @@ const Navigation = async () => {
                             alt={'User avatar'}
                             
                         />}
-                        {console.log(session.user.image)}
+
             
 
 

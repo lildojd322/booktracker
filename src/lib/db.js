@@ -124,3 +124,11 @@ export const getBooksFromDB = cache(async () => {
     const { rows } = await pool.query('SELECT * FROM books')
     return rows
 })
+
+export const getBooksByKeywordFromDB = cache(async (keyword) => {
+  const { rows } = await pool.query(
+    'SELECT * FROM books WHERE title ILIKE $1 OR author ILIKE $1',
+    [`%${keyword.trim()}%`]
+  )
+  return rows
+})
