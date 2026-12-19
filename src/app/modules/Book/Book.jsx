@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import Loading from '../../components/Loading/Loading'
+import Button from '../../components/Button/Button'
+import styles from './Book.module.scss'
 
 const Book = () => {
   const [book, setBook] = useState(null)
@@ -79,45 +81,45 @@ const Book = () => {
       : 0
 
   return (
-    <div style={{ padding: '20px', maxWidth: '820px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <div>
-          <h1 style={{ fontSize: '22px', margin: 0 }}>{book.title}</h1>
-          {book.author && <p style={{ margin: '4px 0 0', color: '#666' }}>{book.author}</p>}
+    <div className={styles.reader}>
+      <div className={`card ${styles.headerCard}`}>
+        <div className={styles.headerTop}>
+          <div>
+            <h1 className={styles.title}>{book.title}</h1>
+            {book.author && <p className={styles.author}>{book.author}</p>}
+          </div>
+          <div className={styles.progressBadge}>
+            Read: {progress}%
+          </div>
         </div>
-        <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
-          Read: {progress}%
-        </div>
-      </div>
 
-      <div style={{ width: '100%', height: '6px', background: '#eee', borderRadius: '4px', marginBottom: '20px' }}>
-        <div
-          style={{
-            width: `${progress}%`,
-            height: '100%',
-            background: '#4caf50',
-            borderRadius: '4px',
-            transition: 'width 0.3s ease',
-          }}
-        />
+        <div className={styles.progressTrack}>
+          <div
+            className={styles.progressFill}
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
 
       {chapters.length === 0 ? (
-        <p>There are no chapters uploaded for this book yet.</p>
+        <p className={`card ${styles.empty}`}>
+          There are no chapters uploaded for this book yet.
+        </p>
       ) : (
         <>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '24px' }}>
-            <button
+          <div className={styles.controls}>
+            <Button
+              className={styles.navButton}
               onClick={() => handleSelectChapter(currentChapterIndex - 1)}
               disabled={currentChapterIndex === 0}
             >
               ← Previous
-            </button>
+            </Button>
 
             <select
+              className={styles.chapterSelect}
               value={currentChapterIndex}
               onChange={(e) => handleSelectChapter(Number(e.target.value))}
-              style={{ flex: 1, padding: '8px' }}
             >
               {chapters.map((ch, idx) => (
                 <option key={ch.id} value={idx}>
@@ -126,40 +128,43 @@ const Book = () => {
               ))}
             </select>
 
-            <button
+            <Button
+              className={styles.navButton}
               onClick={() => handleSelectChapter(currentChapterIndex + 1)}
               disabled={currentChapterIndex >= chapters.length - 1}
             >
               Next →
-            </button>
+            </Button>
           </div>
 
-          <article style={{ lineHeight: 1.75, fontSize: '18px' }}>
-            <h2 style={{ marginBottom: '16px' }}>
+          <article className={`card ${styles.article}`}>
+            <h2 className={styles.chapterTitle}>
               {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
             </h2>
 
             {(currentChapter.paragraphs || []).map((paragraph, idx) => (
-              <p key={idx} style={{ marginBottom: '14px', textIndent: '1.5em' }}>
+              <p key={idx} className={styles.paragraph}>
                 {paragraph}
               </p>
             ))}
           </article>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '32px', paddingTop: '16px', borderTop: '1px solid #eee' }}>
-            <button
+          <div className={styles.footerControls}>
+            <Button
+              className={styles.navButton}
               onClick={() => handleSelectChapter(currentChapterIndex - 1)}
               disabled={currentChapterIndex === 0}
             >
               ← Previous chapter
-            </button>
+            </Button>
 
-            <button
+            <Button
+              className={styles.navButton}
               onClick={() => handleSelectChapter(currentChapterIndex + 1)}
               disabled={currentChapterIndex >= chapters.length - 1}
             >
               Next chapter →
-            </button>
+            </Button>
           </div>
         </>
       )}
