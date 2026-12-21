@@ -10,6 +10,7 @@ import styles from './Book.module.scss'
 const Book = () => {
   const [book, setBook] = useState(null)
   const [currentChapterIndex, setCurrentChapterIndex] = useState(0)
+  const [maxChapterIndex, setMaxChapterIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -39,13 +40,18 @@ const Book = () => {
 
         setBook(loadedBook)
 
+        const totalChapters = loadedBook.chapters?.length || 0
         const savedIndex = localStorage.getItem(`book-chapter-${id}`)
-        if (savedIndex !== null) {
-          const parsed = Number(savedIndex)
-          if (parsed >= 0 && parsed < (loadedBook.chapters?.length || 0)) {
-            setCurrentChapterIndex(parsed)
-          }
-        }
+        const maxIndex = localStorage.getItem(`book-max-chapter-${id}`)
+
+        const parsedSaved = savedIndex !== null ? Number(savedIndex) : 0
+        const validSaved = parsedSaved >= 0 && parsedSaved < totalChapters ? parsedSaved : 0
+
+        const parsedMax = maxIndex !== null ? Number(maxIndex) : 0
+        const validMax = parsedMax >= 0 && parsedMax < totalChapters ? parsedMax : 0
+
+        setCurrentChapterIndex(validSaved)
+        setMaxChapterIndex(Math.max(validSaved, validMax))
       } catch (err) {
         console.error(err)
         setError(err instanceof Error ? err.message : 'Failed to load the book.')
@@ -58,8 +64,14 @@ const Book = () => {
   }, [id])
 
   const handleSelectChapter = (index) => {
+    const nextMax = Math.max(maxChapterIndex, index)
+
     setCurrentChapterIndex(index)
+    setMaxChapterIndex(nextMax)
+
     localStorage.setItem(`book-chapter-${id}`, String(index))
+    localStorage.setItem(`book-max-chapter-${id}`, String(nextMax))
+
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -71,13 +83,13 @@ const Book = () => {
   const currentChapter = chapters[currentChapterIndex]
 
   const readChars = chapters
-    .slice(0, currentChapterIndex + 1)
+    .slice(0, maxChapterIndex + 1)
     .reduce((sum, ch) => sum + (ch.chars_count || 0), 0)
 
   const progress = book.total_chars
     ? Math.min(100, Math.round((readChars / book.total_chars) * 100))
     : chapters.length > 0
-      ? Math.round(((currentChapterIndex + 1) / chapters.length) * 100)
+      ? Math.round(((maxChapterIndex + 1) / chapters.length) * 100)
       : 0
 
   return (
