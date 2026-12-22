@@ -11,8 +11,12 @@ const Book = () => {
   const [book, setBook] = useState(null)
   const [currentChapterIndex, setCurrentChapterIndex] = useState(0)
   const [maxChapterIndex, setMaxChapterIndex] = useState(0)
+
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const [fontSize, setFontSize] = useState(17)
+
 
   const params = useParams()
   const id = params.id
@@ -92,6 +96,22 @@ const Book = () => {
       ? Math.round(((maxChapterIndex + 1) / chapters.length) * 100)
       : 0
 
+
+  const increaseFont = () => {
+    if (fontSize >= 30) {
+      return
+    }
+
+    setFontSize(fontSize + 1)
+  }
+
+  const decreaseFont = () => {
+    if (fontSize <= 10) {
+      return
+    }
+    setFontSize(fontSize - 1)
+  }
+
   return (
     <div className={styles.reader}>
       <div className={`card ${styles.headerCard}`}>
@@ -149,25 +169,54 @@ const Book = () => {
             </Button>
           </div>
 
-          <article className={`card ${styles.article}`}>
-            <h2 className={styles.chapterTitle}>
-              {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
-            </h2>
+          <div className={styles.contentLayout}>
+            <article className={`card ${styles.article}`} style={{ fontSize: `${fontSize}px` }}>
+              <h2 className={styles.chapterTitle}>
+                {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
+              </h2>
 
-            {(currentChapter.paragraphs || []).map((paragraph, idx) => (
-              <p key={idx} className={styles.paragraph}>
-                {paragraph}
-              </p>
-            ))}
-          </article>
+              {(currentChapter.paragraphs || []).map((paragraph, idx) => (
+                <p key={idx} className={styles.paragraph}>
+                  {paragraph}
+                </p>
+              ))}
+            </article>
 
+            <aside className={`card ${styles.stickySidebar}`}>
+              <p className={styles.sidebarLabel}>Font size</p>
+
+              <div className={styles.fontControls}>
+                <button
+                  type="button"
+                  className={styles.fontBtn}
+                  aria-label="Increase font size"
+                  onClick={increaseFont}
+                  disabled={fontSize >= 30}
+                >
+                  ▲
+                </button>
+
+                <div className={styles.fontValue}>{fontSize}</div>
+
+                <button
+                  type="button"
+                  className={styles.fontBtn}
+                  aria-label="Decrease font size"
+                  onClick={decreaseFont}
+                  disabled={fontSize <= 10}
+                >
+                  ▼
+                </button>
+              </div>
+            </aside>
+          </div>
           <div className={styles.footerControls}>
             <Button
               className={styles.navButton}
               onClick={() => handleSelectChapter(currentChapterIndex - 1)}
               disabled={currentChapterIndex === 0}
             >
-              ← Previous chapter
+              ← Previous
             </Button>
 
             <Button
@@ -175,12 +224,13 @@ const Book = () => {
               onClick={() => handleSelectChapter(currentChapterIndex + 1)}
               disabled={currentChapterIndex >= chapters.length - 1}
             >
-              Next chapter →
+              Next  →
             </Button>
           </div>
         </>
-      )}
-    </div>
+      )
+      }
+    </div >
   )
 }
 
