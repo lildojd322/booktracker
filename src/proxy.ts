@@ -3,7 +3,16 @@ import type { NextRequest } from 'next/server'
 import { redis } from '@/lib/redis'
 import { getToken } from 'next-auth/jwt'
 
-export const config = { matcher: ['/profile', '/protected/:path*', '/signIn', '/register', '/api/:path*',] }
+export const config = {
+    matcher: [
+        '/profile/:path*',
+        '/protected/:path*',
+        '/settings/:path*',
+        '/signIn',
+        '/register',
+        '/api/:path*',
+    ]
+}
 
 
 async function handleRateLimit(request: NextRequest) {
@@ -40,10 +49,19 @@ async function handleRateLimit(request: NextRequest) {
 
 
 export async function proxy(request: NextRequest) {
-    let sessionToken = request.cookies.get('__Secure-next-auth.session-token') ||
-        request.cookies.get('next-auth.session-token')
-
     const { pathname } = request.nextUrl
+
+    if (pathname.startsWith('/api/auth')) {
+        return NextResponse.next()
+    }
+
+    if (pathname.startsWith('/api')) {
+        const limitResponse = await handleRateLimit(request)
+        if (limitResponse) {
+            return limitResponse
+        }
+        return NextResponse.next()
+    }
 
     const token = await getToken({
         req: request,
@@ -53,31 +71,22 @@ export async function proxy(request: NextRequest) {
     const isAuthorized = !!token
     const username = token?.username
 
-
-    if (pathname.startsWith('/api/auth')) {
-        return null
-    }
-
-
-    if (pathname.startsWith('/api')) {
-        const limitResponse = await handleRateLimit(request)
-        if (limitResponse) {
-            return limitResponse
-        }
-    }
-    if (isAuthorized && sessionToken) {
+    if (isAuthorized) {
         if (pathname === '/signIn' || pathname === '/register') {
-
             return NextResponse.redirect(new URL(`/profile/${username}`, request.url))
         }
 
         return NextResponse.next()
     }
+
     if (!isAuthorized) {
-        if (pathname === '/settings') {
+        if (
+            pathname.startsWith('/settings') ||
+            pathname.startsWith('/protected') ||
+            pathname === '/profile'
+        ) {
             return NextResponse.redirect(new URL('/signIn', request.url))
         }
-
     }
 
     return NextResponse.next()
