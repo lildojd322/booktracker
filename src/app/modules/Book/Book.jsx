@@ -44,9 +44,16 @@ const Book = () => {
 
         setBook(loadedBook)
 
+
+        const savedFontStyle = localStorage.getItem(`book-font-size`) || 17
+        const parsedFontStyle = savedFontStyle !== null && Number(savedFontStyle) >= 10 && Number(savedFontStyle) <= 30 ? Number(savedFontStyle) : 17
+        setFontSize(parsedFontStyle)
+
+
         const totalChapters = loadedBook.chapters?.length || 0
         const savedIndex = localStorage.getItem(`book-chapter-${id}`)
         const maxIndex = localStorage.getItem(`book-max-chapter-${id}`)
+
 
         const parsedSaved = savedIndex !== null ? Number(savedIndex) : 0
         const validSaved = parsedSaved >= 0 && parsedSaved < totalChapters ? parsedSaved : 0
@@ -101,15 +108,20 @@ const Book = () => {
     if (fontSize >= 30) {
       return
     }
+    const nextSize = fontSize + 1
 
-    setFontSize(fontSize + 1)
+    localStorage.setItem(`book-font-size`, String(nextSize))
+    setFontSize(nextSize)
   }
 
   const decreaseFont = () => {
     if (fontSize <= 10) {
       return
     }
-    setFontSize(fontSize - 1)
+    const nextSize = fontSize - 1
+
+    localStorage.setItem(`book-font-size`, String(nextSize))
+    setFontSize(nextSize)
   }
 
   return (
