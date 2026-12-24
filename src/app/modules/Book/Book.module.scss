@@ -363,9 +363,11 @@
         position: static;
         width: 100%;
         order: -1;
-        padding: 10px 14px;
+        padding: 12px 14px;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: space-between;
+        gap: 12px;
     }
 
     .fontControls {
@@ -375,12 +377,21 @@
     }
 
     .fontBtn {
-        width: 40px;
+        width: 36px;
         height: 36px;
     }
 
     .fontValue {
-        width: 64px;
+        width: 52px;
         padding: 8px 0;
+    }
+
+    .bgColorControls {
+        flex-direction: row;
+        width: auto;
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        gap: 8px;
     }
 }
