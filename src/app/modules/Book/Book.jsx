@@ -16,7 +16,7 @@ const Book = () => {
   const [error, setError] = useState('')
 
   const [fontSize, setFontSize] = useState(17)
-
+  const [theme, setTheme] = useState('light')
 
   const params = useParams()
   const id = params.id
@@ -182,7 +182,7 @@ const Book = () => {
           </div>
 
           <div className={styles.contentLayout}>
-            <article className={`card ${styles.article}`} style={{ fontSize: `${fontSize}px` }}>
+            <article className={`card ${styles.article} ${styles[theme]}`} style={{ fontSize: `${fontSize}px` }}>
               <h2 className={styles.chapterTitle}>
                 {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
               </h2>
@@ -220,6 +220,28 @@ const Book = () => {
                   ▼
                 </button>
               </div>
+              <div className={styles.bgColorControls}>
+                <button type="button" className={styles.fontBtn} aria-label="White theme" onClick={() => setTheme('light')}>
+                  <div className={styles.lightBlock} />
+                </button>
+
+                <button type="button" className={styles.fontBtn} aria-label="Ivory theme" onClick={() => setTheme('cream')}>
+                  <div className={styles.creamBlock} />
+                </button>
+
+                <button type="button" className={styles.fontBtn} aria-label="Sage theme" onClick={() => setTheme('sage')}>
+                  <div className={styles.sageBlock} />
+                </button>
+
+                <button type="button" className={styles.fontBtn} aria-label="Slate theme" onClick={() => setTheme('slate')}>
+                  <div className={styles.slateBlock} />
+                </button>
+
+                <button type="button" className={styles.fontBtn} aria-label="Dark theme" onClick={() => setTheme('dark')}>
+                  <div className={styles.darkBlock} />
+                </button>
+              </div>
+
             </aside>
           </div>
           <div className={styles.footerControls}>

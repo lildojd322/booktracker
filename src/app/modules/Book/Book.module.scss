@@ -118,7 +118,12 @@
     padding: 36px 40px;
     line-height: 1.85;
     color: var(--foreground);
+
+
+
 }
+
+
 
 .stickySidebar {
     position: sticky;
@@ -202,6 +207,8 @@
     color: var(--foreground);
 }
 
+
+
 .paragraph {
     margin-bottom: 16px;
     text-indent: 1.5em;
@@ -224,6 +231,99 @@
     text-align: center;
     color: var(--accent);
 }
+
+.bgColorControls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.lightBlock,
+.creamBlock,
+.sageBlock,
+.slateBlock,
+.darkBlock {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    transition: var(--transition-smooth);
+}
+
+.lightBlock {
+    background-color: #FFFFFF;
+}
+
+.creamBlock {
+    background-color: #FBF7EC;
+}
+
+.sageBlock {
+    background-color: #E8EFE2;
+}
+
+.slateBlock {
+    background-color: #2C3036;
+}
+
+.darkBlock {
+    background-color: #1A1614;
+}
+
+
+.light {
+    background-color: #FFFFFF;
+    color: #3E2112;
+}
+
+
+.cream {
+    background-color: #FBF7EC;
+    color: #462615;
+    border-color: #E4DAC3;
+}
+
+
+.sage {
+    background-color: #E8EFE2;
+    color: #243323;
+    border-color: #CEDAC5;
+
+    .chapterTitle {
+        color: #1D2B1C;
+        border-bottom-color: #CEDAC5;
+    }
+}
+
+
+.slate {
+    background-color: #2C3036;
+    color: #DDE1E7;
+    border-color: #3E434B;
+
+    .chapterTitle {
+        color: #F0F3F7;
+        border-bottom-color: #3E434B;
+    }
+}
+
+
+.dark {
+    background-color: #1A1614;
+    color: #E3DBD0;
+    border-color: #322A26;
+
+    .chapterTitle {
+        color: #F2ECE4;
+        border-bottom-color: #322A26;
+    }
+}
+
 
 @media (max-width: 1120px) {
     .stickySidebar {
