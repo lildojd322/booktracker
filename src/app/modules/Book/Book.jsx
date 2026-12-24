@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import Loading from '../../components/Loading/Loading'
 import Button from '../../components/Button/Button'
+import ReaderSidebar from '../ReaderSidebar/ReaderSidebar'
 import styles from './Book.module.scss'
 
 const Book = () => {
@@ -17,6 +18,7 @@ const Book = () => {
 
   const [fontSize, setFontSize] = useState(17)
   const [theme, setTheme] = useState('light')
+  const [font, setFont] = useState('jetbrains')
 
   const params = useParams()
   const id = params.id
@@ -44,16 +46,18 @@ const Book = () => {
 
         setBook(loadedBook)
 
+        const savedFontSize = localStorage.getItem('book-font-size')
+        if (savedFontSize) setFontSize(Number(savedFontSize))
 
-        const savedFontStyle = localStorage.getItem(`book-font-size`) || 17
-        const parsedFontStyle = savedFontStyle !== null && Number(savedFontStyle) >= 10 && Number(savedFontStyle) <= 30 ? Number(savedFontStyle) : 17
-        setFontSize(parsedFontStyle)
+        const savedTheme = localStorage.getItem('book-theme')
+        if (savedTheme) setTheme(savedTheme)
 
+        const savedFont = localStorage.getItem('book-font')
+        if (savedFont) setFont(savedFont)
 
         const totalChapters = loadedBook.chapters?.length || 0
         const savedIndex = localStorage.getItem(`book-chapter-${id}`)
         const maxIndex = localStorage.getItem(`book-max-chapter-${id}`)
-
 
         const parsedSaved = savedIndex !== null ? Number(savedIndex) : 0
         const validSaved = parsedSaved >= 0 && parsedSaved < totalChapters ? parsedSaved : 0
@@ -86,6 +90,16 @@ const Book = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const changeTheme = (nextTheme) => {
+    setTheme(nextTheme)
+    localStorage.setItem('book-theme', nextTheme)
+  }
+
+  const changeFont = (nextFont) => {
+    setFont(nextFont)
+    localStorage.setItem('book-font', nextFont)
+  }
+
   if (isLoading) return <Loading />
   if (error) return <ErrorMessage error={error} />
   if (!book) return null
@@ -103,24 +117,17 @@ const Book = () => {
       ? Math.round(((maxChapterIndex + 1) / chapters.length) * 100)
       : 0
 
-
   const increaseFont = () => {
-    if (fontSize >= 30) {
-      return
-    }
+    if (fontSize >= 30) return
     const nextSize = fontSize + 1
-
-    localStorage.setItem(`book-font-size`, String(nextSize))
+    localStorage.setItem('book-font-size', String(nextSize))
     setFontSize(nextSize)
   }
 
   const decreaseFont = () => {
-    if (fontSize <= 10) {
-      return
-    }
+    if (fontSize <= 10) return
     const nextSize = fontSize - 1
-
-    localStorage.setItem(`book-font-size`, String(nextSize))
+    localStorage.setItem('book-font-size', String(nextSize))
     setFontSize(nextSize)
   }
 
@@ -182,7 +189,10 @@ const Book = () => {
           </div>
 
           <div className={styles.contentLayout}>
-            <article className={`card ${styles.article} ${styles[theme]}`} style={{ fontSize: `${fontSize}px` }}>
+            <article
+              className={`card ${styles.article} ${styles[theme]} ${styles[font]}`}
+              style={{ fontSize: `${fontSize}px` }}
+            >
               <h2 className={styles.chapterTitle}>
                 {currentChapter.title || `Chapter ${currentChapter.chapter_number}`}
               </h2>
@@ -194,56 +204,17 @@ const Book = () => {
               ))}
             </article>
 
-            <aside className={`card ${styles.stickySidebar}`}>
-              <p className={styles.sidebarLabel}>Font size</p>
-
-              <div className={styles.fontControls}>
-                <button
-                  type="button"
-                  className={styles.fontBtn}
-                  aria-label="Increase font size"
-                  onClick={increaseFont}
-                  disabled={fontSize >= 30}
-                >
-                  ▲
-                </button>
-
-                <div className={styles.fontValue}>{fontSize}</div>
-
-                <button
-                  type="button"
-                  className={styles.fontBtn}
-                  aria-label="Decrease font size"
-                  onClick={decreaseFont}
-                  disabled={fontSize <= 10}
-                >
-                  ▼
-                </button>
-              </div>
-              <div className={styles.bgColorControls}>
-                <button type="button" className={styles.fontBtn} aria-label="White theme" onClick={() => setTheme('light')}>
-                  <div className={styles.lightBlock} />
-                </button>
-
-                <button type="button" className={styles.fontBtn} aria-label="Ivory theme" onClick={() => setTheme('cream')}>
-                  <div className={styles.creamBlock} />
-                </button>
-
-                <button type="button" className={styles.fontBtn} aria-label="Sage theme" onClick={() => setTheme('sage')}>
-                  <div className={styles.sageBlock} />
-                </button>
-
-                <button type="button" className={styles.fontBtn} aria-label="Slate theme" onClick={() => setTheme('slate')}>
-                  <div className={styles.slateBlock} />
-                </button>
-
-                <button type="button" className={styles.fontBtn} aria-label="Dark theme" onClick={() => setTheme('dark')}>
-                  <div className={styles.darkBlock} />
-                </button>
-              </div>
-
-            </aside>
+            <ReaderSidebar
+              fontSize={fontSize}
+              increaseFont={increaseFont}
+              decreaseFont={decreaseFont}
+              font={font}
+              changeFont={changeFont}
+              theme={theme}
+              changeTheme={changeTheme}
+            />
           </div>
+
           <div className={styles.footerControls}>
             <Button
               className={styles.navButton}
@@ -258,13 +229,12 @@ const Book = () => {
               onClick={() => handleSelectChapter(currentChapterIndex + 1)}
               disabled={currentChapterIndex >= chapters.length - 1}
             >
-              Next  →
+              Next →
             </Button>
           </div>
         </>
-      )
-      }
-    </div >
+      )}
+    </div>
   )
 }
 
