@@ -7,6 +7,7 @@ import Loading from '../../components/Loading/Loading'
 import Button from '../../components/Button/Button'
 import ReaderSidebar from '../ReaderSidebar/ReaderSidebar'
 import styles from './Book.module.scss'
+import { useSession } from 'next-auth/react'
 
 const Book = () => {
   const [book, setBook] = useState(null)
@@ -20,11 +21,14 @@ const Book = () => {
   const [theme, setTheme] = useState('light')
   const [font, setFont] = useState('jetbrains')
 
+  const session = useSession()
   const params = useParams()
   const id = params.id
 
+  const userKey = session?.data?.user?.id ?? session?.data?.user?.email ?? 'guest'
+
   useEffect(() => {
-    if (!id) return
+    if (!id || session.status === 'loading') return
 
     const fetchBook = async () => {
       try {
@@ -56,8 +60,8 @@ const Book = () => {
         if (savedFont) setFont(savedFont)
 
         const totalChapters = loadedBook.chapters?.length || 0
-        const savedIndex = localStorage.getItem(`book-chapter-${id}`)
-        const maxIndex = localStorage.getItem(`book-max-chapter-${id}`)
+        const savedIndex = localStorage.getItem(`book-chapter-${userKey}-${id}`)
+        const maxIndex = localStorage.getItem(`book-max-chapter-${userKey}-${id}`)
 
         const parsedSaved = savedIndex !== null ? Number(savedIndex) : 0
         const validSaved = parsedSaved >= 0 && parsedSaved < totalChapters ? parsedSaved : 0
@@ -76,7 +80,7 @@ const Book = () => {
     }
 
     fetchBook()
-  }, [id])
+  }, [id, session.status, userKey])
 
   const handleSelectChapter = (index) => {
     const nextMax = Math.max(maxChapterIndex, index)
@@ -84,8 +88,8 @@ const Book = () => {
     setCurrentChapterIndex(index)
     setMaxChapterIndex(nextMax)
 
-    localStorage.setItem(`book-chapter-${id}`, String(index))
-    localStorage.setItem(`book-max-chapter-${id}`, String(nextMax))
+    localStorage.setItem(`book-chapter-${userKey}-${id}`, String(index))
+    localStorage.setItem(`book-max-chapter-${userKey}-${id}`, String(nextMax))
 
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
